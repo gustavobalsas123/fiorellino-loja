@@ -301,7 +301,7 @@ $("pdAdd").addEventListener("click",()=>{if(!open||!pick)return;const ex=bag.fin
 $("pdClose").addEventListener("click",()=>hide($("pd")));
 
 // Frete: estimativa pelo CEP (sem dados pessoais)
-const EST={CE:{pac:30.5,sed:46.8,pd:6,sd:2},AL:{pac:38,sed:83.6,pd:9,sd:5},AM:{pac:45.5,sed:97.3,pd:21,sd:5},SP:{pac:54.7,sed:115.8,pd:7,sd:3}};
+const EST={CE:{pac:20.44,sed:30.06,pd:5,sd:1},RJ:{pac:30.66,sed:63.1,pd:8,sd:4},AC:{pac:30.66,sed:63.1,pd:9,sd:5},AL:{pac:25.56,sed:54.09,pd:8,sd:4},AP:{pac:25.56,sed:54.09,pd:14,sd:7},AM:{pac:30.66,sed:63.1,pd:20,sd:4},DF:{pac:30.66,sed:63.1,pd:6,sd:2},ES:{pac:30.66,sed:63.1,pd:7,sd:3},GO:{pac:30.66,sed:63.1,pd:7,sd:3},MT:{pac:30.66,sed:63.1,pd:8,sd:4},MS:{pac:30.66,sed:63.1,pd:7,sd:3},MG:{pac:30.66,sed:63.1,pd:7,sd:3},PA:{pac:20.44,sed:30.06,pd:6,sd:2},PB:{pac:25.56,sed:54.09,pd:7,sd:3},PR:{pac:30.66,sed:63.1,pd:7,sd:3},PE:{pac:25.56,sed:54.09,pd:7,sd:3},PI:{pac:20.44,sed:30.06,pd:5,sd:1},RN:{pac:25.56,sed:54.09,pd:7,sd:3},RS:{pac:30.66,sed:63.1,pd:8,sd:4},RO:{pac:30.66,sed:63.1,pd:9,sd:5},RR:{pac:30.66,sed:63.1,pd:21,sd:4},SC:{pac:30.66,sed:63.1,pd:8,sd:4},SE:{pac:25.56,sed:54.09,pd:6,sd:2},TO:{pac:30.66,sed:63.1,pd:7,sd:3},BA:{pac:25.56,sed:54.09,pd:6,sd:2},SP:{pac:30.66,sed:63.1,pd:6,sd:2}};
 const SLZ=["São Luís"],GSLZ=["São José de Ribamar","Paço do Lumiar","Raposa"];
 const r2=v=>"R$ "+v.toFixed(2).replace(".",",");
 let CEP="";try{CEP=localStorage.getItem("fiorellino-cep")||""}catch(e){}
@@ -319,7 +319,7 @@ async function calcFrete(box,cep){
   if(c.uf==="MA"&&GSLZ.includes(c.localidade)){res.innerHTML=`${lugar}<ul><li>Retirada na loja Lufiore: <b>grátis</b></li><li>Entrega na Grande Ilha: combinamos o valor com você</li></ul>${wa}`;return}
   const e=EST[c.uf];
   if(!e){res.innerHTML=`${lugar}<br>Envio pelos Correios. O valor exato aparece no pagamento, depois de informar o CEP. Se preferir saber antes: ${wa}.`;return}
-  res.innerHTML=`${lugar}<ul><li>PAC: cerca de <b>${r2(e.pac)}</b> · até ${e.pd} dias úteis</li><li>SEDEX: cerca de <b>${r2(e.sed)}</b> · até ${e.sd} dias úteis</li></ul><small>Estimativa pela tabela de balcão dos Correios, para a capital do estado. No pagamento você vê o valor exato, que costuma ser menor.</small>`;
+  res.innerHTML=`${lugar}<ul><li>PAC: cerca de <b>${r2(e.pac)}</b> · até ${e.pd} dias úteis</li><li>SEDEX: cerca de <b>${r2(e.sed)}</b> · até ${e.sd} dias úteis</li></ul><small>Estimativa para a capital do estado, para uma peça. O valor exato aparece no pagamento, depois de informar o endereço.</small>`;
 }
 document.querySelectorAll(".frete").forEach(box=>{const i=box.querySelector("input");i.value=CEP;
   i.addEventListener("input",()=>{i.value=fmtCep(i.value)});
