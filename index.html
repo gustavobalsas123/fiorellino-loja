@@ -120,6 +120,16 @@ img{display:block;max-width:100%}
 .guia tr.has td:first-child::after{content:" · disponível";font-weight:400;font-size:11px;color:var(--mute)}
 .guia p{font-size:12.5px;line-height:1.55;color:var(--mute);margin:6px 0}
 .guia a{color:var(--green);font-weight:600}
+.frete{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.frete form{display:flex;gap:8px;margin-top:8px}
+.frete input{flex:1;min-width:0;font:16px Montserrat,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.frete button{min-height:44px;padding:0 16px;border:1px solid var(--green);border-radius:10px;background:#fff;color:var(--green);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+.frete .res{margin-top:10px;font-size:13px;line-height:1.5}
+.frete .res b{color:var(--green);font-weight:600}
+.frete .res ul{list-style:none;display:grid;gap:4px;margin:4px 0}
+.frete .res small{display:block;color:var(--mute);font-size:11.5px;margin-top:6px}
+.frete .res a{color:var(--green);font-weight:600}
+.co .frete{margin-top:14px;border-top:0;padding-top:0}
 .lab{margin-top:20px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
 .sizes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .sizes button{min-width:52px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:13px}
@@ -137,6 +147,7 @@ img{display:block;max-width:100%}
 <div class="inf"><p class="k" id="pdCat"></p><h2 id="pdName"></h2><p class="ds" id="pdDesc"></p><p class="pr" id="pdPrice"></p>
 <p class="lab">Tamanho</p><div class="sizes" id="pdSizes"></div><p class="note" id="pdNote"></p>
 <details class="guia" id="pdGuia"><summary>Guia de medidas</summary><div id="pdGuiaBody"></div></details>
+<div class="frete" data-fr="pd"><p class="lab" style="margin-top:0">Calcule o frete</p><form><input inputmode="numeric" autocomplete="postal-code" placeholder="Seu CEP" maxlength="9" aria-label="CEP"><button>Calcular</button></form><div class="res" aria-live="polite"></div></div>
 <button class="cta" id="pdAdd" disabled>Escolha o tamanho</button><p class="msg" id="pdMsg" aria-live="polite"></p></div></div>
 </section>
 
@@ -170,11 +181,12 @@ img{display:block;max-width:100%}
 <div class="list" id="bagList"></div>
 <div class="co" id="co">
 <div class="tot"><span>Total</span><span id="bagTotal">R$ 0</span></div>
+<div class="frete" data-fr="bag"><p class="lab" style="margin-top:0">Calcule o frete</p><form><input inputmode="numeric" autocomplete="postal-code" placeholder="Seu CEP" maxlength="9" aria-label="CEP"><button>Calcular</button></form><div class="res" aria-live="polite"></div></div>
 <p class="lab">Como prefere receber</p>
 <div class="opt" id="ship">
 <label><input type="radio" name="ship" value="retirada" checked><span>Retirar na loja Lufiore<small>São Luís, sem custo</small></span></label>
 <label><input type="radio" name="ship" value="entrega"><span>Entrega em São Luís<small>Taxa de R$ 15</small></span></label>
-<label><input type="radio" name="ship" value="correios"><span>Envio pelos Correios<small>Frete calculado pelo seu CEP na próxima etapa</small></span></label>
+<label><input type="radio" name="ship" value="correios"><span>Envio pelos Correios<small>Veja a estimativa acima; o valor exato aparece no pagamento</small></span></label>
 </div>
 <div class="fld"><label class="lab" for="cName">Seu nome</label><input id="cName" autocomplete="name"></div>
 <div class="fld" id="addrF" hidden><label class="lab" for="cAddr" id="addrL">Bairro</label><input id="cAddr"></div>
@@ -279,7 +291,7 @@ function openP(id){
   $("pdCat").textContent=open.cat;$("pdName").textContent=open.name;$("pdDesc").textContent=open.desc;$("pdPrice").textContent=brl(open.price);
   $("pdSizes").innerHTML=open.sizes.map(z=>`<button aria-pressed="false" data-s="${z.s}" ${inBag(open.id,z.s)>=z.q&&!open.consult?"disabled":""}>${sizeLabel(z.s)}</button>`).join("");
   $("pdNote").textContent=open.consult?"Disponibilidade do tamanho confirmada no atendimento.":(open.sizes.length&&open.sizes.every(z=>z.q===1)?"Uma peça por tamanho.":"");
-  $("pdGuiaBody").innerHTML=guiaHTML(open);$("pdGuia").open=false;
+  $("pdGuiaBody").innerHTML=guiaHTML(open);freteAuto("pd");$("pdGuia").open=false;
   $("pdAdd").disabled=true;$("pdAdd").textContent="Escolha o tamanho";$("pdMsg").textContent="";
   show($("pd"));$("pdClose").focus();
 }
@@ -288,6 +300,31 @@ $("pdSizes").addEventListener("click",e=>{const b=e.target.closest("button");if(
 $("pdAdd").addEventListener("click",()=>{if(!open||!pick)return;const ex=bag.find(i=>i.id===open.id&&i.s===pick);if(ex)ex.q++;else bag.push({id:open.id,s:pick,q:1});save();renderBag();$("pdMsg").textContent="Peça adicionada à sacola.";const z=open.sizes.find(z=>z.s===pick);if(!open.consult&&inBag(open.id,pick)>=z.q){const b=$("pdSizes").querySelector(`[data-s="${CSS.escape(pick)}"]`);if(b){b.disabled=true;b.setAttribute("aria-pressed","false")}pick=null;$("pdAdd").disabled=true;$("pdAdd").textContent="Escolha o tamanho"}});
 $("pdClose").addEventListener("click",()=>hide($("pd")));
 
+// Frete: estimativa pelo CEP (sem dados pessoais)
+const EST={CE:{pac:30.5,sed:46.8,pd:6,sd:2},AL:{pac:38,sed:83.6,pd:9,sd:5},AM:{pac:45.5,sed:97.3,pd:21,sd:5},SP:{pac:54.7,sed:115.8,pd:7,sd:3}};
+const SLZ=["São Luís"],GSLZ=["São José de Ribamar","Paço do Lumiar","Raposa"];
+const r2=v=>"R$ "+v.toFixed(2).replace(".",",");
+let CEP="";try{CEP=localStorage.getItem("fiorellino-cep")||""}catch(e){}
+const fmtCep=v=>{v=v.replace(/\D/g,"").slice(0,8);return v.length>5?v.slice(0,5)+"-"+v.slice(5):v};
+async function calcFrete(box,cep){
+  const res=box.querySelector(".res"),d=cep.replace(/\D/g,"");
+  if(d.length!==8){res.textContent="Digite os 8 números do CEP.";return}
+  res.textContent="Calculando…";
+  let c;try{c=await fetch(`https://viacep.com.br/ws/${d}/json/`).then(r=>r.json())}catch(e){c=null}
+  if(!c||c.erro){res.textContent="Não encontramos esse CEP. Confira os números.";return}
+  try{localStorage.setItem("fiorellino-cep",fmtCep(d))}catch(e){}CEP=fmtCep(d);
+  const wa=`<a href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Olá! Queria saber o frete para "+c.localidade+"/"+c.uf+" (CEP "+CEP+").")}" target="_blank" rel="noopener">Fale com a gente no WhatsApp</a>`;
+  const lugar=`<b>${c.localidade}/${c.uf}</b>`;
+  if(c.uf==="MA"&&SLZ.includes(c.localidade)){res.innerHTML=`${lugar}<ul><li>Entrega em São Luís: <b>R$ 15</b></li><li>Retirada na loja Lufiore: <b>grátis</b></li></ul>`;return}
+  if(c.uf==="MA"&&GSLZ.includes(c.localidade)){res.innerHTML=`${lugar}<ul><li>Retirada na loja Lufiore: <b>grátis</b></li><li>Entrega na Grande Ilha: combinamos o valor com você</li></ul>${wa}`;return}
+  const e=EST[c.uf];
+  if(!e){res.innerHTML=`${lugar}<br>Envio pelos Correios. O valor exato aparece no pagamento, depois de informar o CEP. Se preferir saber antes: ${wa}.`;return}
+  res.innerHTML=`${lugar}<ul><li>PAC: cerca de <b>${r2(e.pac)}</b> · até ${e.pd} dias úteis</li><li>SEDEX: cerca de <b>${r2(e.sed)}</b> · até ${e.sd} dias úteis</li></ul><small>Estimativa pela tabela de balcão dos Correios, para a capital do estado. No pagamento você vê o valor exato, que costuma ser menor.</small>`;
+}
+document.querySelectorAll(".frete").forEach(box=>{const i=box.querySelector("input");i.value=CEP;
+  i.addEventListener("input",()=>{i.value=fmtCep(i.value)});
+  box.querySelector("form").addEventListener("submit",ev=>{ev.preventDefault();calcFrete(box,i.value)});});
+const freteAuto=p=>{const box=document.querySelector(`[data-fr="${p}"]`),i=box.querySelector("input");i.value=CEP;box.querySelector(".res").textContent="";if(CEP)calcFrete(box,CEP)};
 // bag
 function total(){return bag.reduce((a,i)=>a+P.find(p=>p.id===i.id).price*i.q,0)}
 function renderBag(){
@@ -304,7 +341,7 @@ function fineIP(){const v=ship();$("fine").textContent=v==="entrega"?`Taxa de en
 if(IP){$("addrF").hidden=true;$("cName").closest(".fld").hidden=true;fineIP();$("ship").addEventListener("change",()=>{$("addrF").hidden=true;fineIP();$("bagTotal").textContent=brl(total()+(ship()==="entrega"?FEE:0))});}
 function validate(){$("checkout").disabled=!bag.length||(!IP&&(!$("cName").value.trim()||(ship()!=="retirada"&&!$("cAddr").value.trim())))}
 $("cName").addEventListener("input",validate);$("cAddr").addEventListener("input",validate);
-$("openBag").addEventListener("click",()=>{renderBag();show($("bag"));$("bagClose").focus()});
+$("openBag").addEventListener("click",()=>{renderBag();freteAuto("bag");show($("bag"));$("bagClose").focus()});
 $("bagClose").addEventListener("click",()=>hide($("bag")));
 scrim.addEventListener("click",()=>{["pd","bag"].forEach(id=>{if(!$(id).hidden)hide($(id))})});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")["pd","bag"].forEach(id=>{if(!$(id).hidden)hide($(id))})});
