@@ -108,6 +108,18 @@ img{display:block;max-width:100%}
 .pd h2{font:500 26px/1.15 Lora,serif;margin-top:6px}
 .pd .ds{margin-top:10px;color:var(--mute);font-size:14px}
 .pd .pr{margin-top:14px;font:400 22px Lora,serif;color:var(--green)}
+.guia{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}
+.guia summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);font-weight:600;list-style:none}
+.guia summary::-webkit-details-marker{display:none}
+.guia summary::after{content:"+";margin-left:auto;font-size:18px;font-weight:400}
+.guia[open] summary::after{content:"–"}
+.guia table{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 10px}
+.guia th{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600;text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.guia td{padding:7px 4px;border-bottom:1px solid #eee6d8;font-variant-numeric:tabular-nums}
+.guia tr.has td{color:var(--green);font-weight:600}
+.guia tr.has td:first-child::after{content:" · disponível";font-weight:400;font-size:11px;color:var(--mute)}
+.guia p{font-size:12.5px;line-height:1.55;color:var(--mute);margin:6px 0}
+.guia a{color:var(--green);font-weight:600}
 .lab{margin-top:20px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
 .sizes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .sizes button{min-width:52px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:13px}
@@ -124,6 +136,7 @@ img{display:block;max-width:100%}
 <div class="body"><div class="pic"><img id="pdImg" alt=""></div>
 <div class="inf"><p class="k" id="pdCat"></p><h2 id="pdName"></h2><p class="ds" id="pdDesc"></p><p class="pr" id="pdPrice"></p>
 <p class="lab">Tamanho</p><div class="sizes" id="pdSizes"></div><p class="note" id="pdNote"></p>
+<details class="guia" id="pdGuia"><summary>Guia de medidas</summary><div id="pdGuiaBody"></div></details>
 <button class="cta" id="pdAdd" disabled>Escolha o tamanho</button><p class="msg" id="pdMsg" aria-live="polite"></p></div></div>
 </section>
 
@@ -242,12 +255,31 @@ const scrim=$("scrim");
 function show(el){el.hidden=false;requestAnimationFrame(()=>{el.classList.add("on");scrim.classList.add("on")})}
 function hide(el){el.classList.remove("on");scrim.classList.remove("on");setTimeout(()=>{el.hidden=true},320)}
 function inBag(id,s){return bag.filter(i=>i.id===id&&i.s===s).reduce((a,i)=>a+i.q,0)}
+const GUIA={
+ vpic:{cols:["Largura (A)","Comprimento (B)"],rows:{"1":[32,45],"2":[34,50],"4":[36,55],"6":[38,60],"8":[40,67],"10":[42,72],"12":[44,77]}},
+ vtul:{cols:["Largura (A)","Comprimento (B)"],rows:{"1":[33,45],"2":[37,50],"4":[41,55],"6":[45,60],"8":[49,65],"10":[53,70],"12":[57,75]}},
+ vcat:{cols:["Largura (A)","Comprimento (B)"],rows:{"1":[27,51],"2":[29,55],"4":[31,59],"6":[33,63],"8":[35,67],"10":[37,71],"12":[39,75]}},
+ vmel:{cols:["Largura (A)","Comprimento (B)"],rows:{"1":[27,52],"2":[29,56],"4":[30,61],"6":[32,67],"8":[34,73],"10":[36,79],"12":[38,85]}},
+ cam:{cols:["Largura (A)","Comprimento (B)"],rows:{"1":[30,41],"2":[32,43],"4":[34,45],"6":[36,46],"8":[38,47],"10":[40,53],"12":[42,57]}},
+ sh:{cols:["Cintura (A)","Comprimento (B)"],rows:{"1":[22.5,22],"2":[23,24],"4":[23.5,26],"6":[24,28],"8":[24.5,30],"10":[25,32],"12":[25.5,34]}},
+ sal:{cols:["Busto (A)","Cintura (C)","Compr. (B)"],rows:{"1":[28,22,19],"2":[30,22.5,24],"4":[32,23,27],"6":[34,24,30],"8":[36,25,33],"10":[38,26,35],"12":[40,26.5,37]}}
+};
+const GUIA_P={mazul:"vpic",mverde:"vpic",mrose:"vpic",bouquet:"vpic",tulipa:"vpic",tcoral:"vpic",tverde:"vpic",provence:"vpic",lavandas:"vtul",mxadrez:"vtul",catarina:"vcat",melazul:"vmel",melina:"vmel",camisa:"cam",camazul:"cam",shcoral:"sh",shveludo:"sh",oxford:"sh",salfad:"sal"};
+const WA_AJUDA=n=>`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Olá! Estou na vitrine da Fiorellino e queria ajuda com o tamanho da peça "+n+".")}`;
+function guiaHTML(p){
+  const g=GUIA[GUIA_P[p.id]],cm=v=>String(v).replace(".",",")+" cm",tem=new Set(p.sizes.map(z=>z.s));
+  const dica=`<p>Na dúvida entre dois tamanhos, escolha o maior.</p><p>Não sabe o tamanho? <a href="${WA_AJUDA(p.name)}" target="_blank" rel="noopener">Fale com a gente no WhatsApp</a>.</p>`;
+  if(!g)return `<p>A modelagem desta peça segue a idade indicada na etiqueta. Se a criança estiver entre duas idades, ou for mais alta ou mais longa para a idade, prefira o tamanho seguinte.</p>${dica}`;
+  const rows=Object.entries(g.rows).map(([k,v])=>`<tr class="${tem.has(k)?"has":""}"><td>${k} ${k==="1"?"ano":"anos"}</td>${v.map(x=>`<td>${cm(x)}</td>`).join("")}</tr>`).join("");
+  return `<p>Medidas da peça, tiradas com ela aberta sobre a mesa, pela frente. Para a volta inteira, dobre a largura.</p><table><thead><tr><th>Idade</th>${g.cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table><p>Como comparar: pegue uma roupa que já sirva bem na criança, deite-a aberta e meça de axila a axila (largura) e do ombro até a barra (comprimento).</p>${dica}`;
+}
 function openP(id){
   open=P.find(p=>p.id===id);pick=null;
   $("pdImg").src=`img/${open.img}.jpg`;$("pdImg").alt=`${open.cat} ${open.name}`;
   $("pdCat").textContent=open.cat;$("pdName").textContent=open.name;$("pdDesc").textContent=open.desc;$("pdPrice").textContent=brl(open.price);
   $("pdSizes").innerHTML=open.sizes.map(z=>`<button aria-pressed="false" data-s="${z.s}" ${inBag(open.id,z.s)>=z.q&&!open.consult?"disabled":""}>${sizeLabel(z.s)}</button>`).join("");
   $("pdNote").textContent=open.consult?"Disponibilidade do tamanho confirmada no atendimento.":(open.sizes.length&&open.sizes.every(z=>z.q===1)?"Uma peça por tamanho.":"");
+  $("pdGuiaBody").innerHTML=guiaHTML(open);$("pdGuia").open=false;
   $("pdAdd").disabled=true;$("pdAdd").textContent="Escolha o tamanho";$("pdMsg").textContent="";
   show($("pd"));$("pdClose").focus();
 }
