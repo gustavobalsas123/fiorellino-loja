@@ -58,7 +58,7 @@ img{display:block;max-width:100%}
 <section class="intro">
 <svg class="flower" viewBox="0 0 100 100" aria-hidden="true"><g fill="#E0B456"><circle cx="50" cy="28" r="17"/><circle cx="70.9" cy="43.2" r="17"/><circle cx="62.9" cy="67.8" r="17"/><circle cx="37.1" cy="67.8" r="17"/><circle cx="29.1" cy="43.2" r="17"/></g><circle cx="50" cy="50" r="10" fill="#D9775C"/></svg>
 <p class="big">Algodão, linho, tule e bordados feitos à mão, escolhidos peça por peça para meninas e meninos, do bebê aos 14 anos.</p>
-<p class="sm">Retire na Lufiore ou receba em casa em São Luís. Enviamos pelos Correios para outras cidades.</p>
+<p class="sm">Retirada combinada em São Luís ou entrega em casa. Enviamos pelos Correios para outras cidades.</p>
 </section>
 
 <style>
@@ -184,7 +184,7 @@ img{display:block;max-width:100%}
 <div class="frete" data-fr="bag"><p class="lab" style="margin-top:0">Calcule o frete</p><form><input inputmode="numeric" autocomplete="postal-code" placeholder="Seu CEP" maxlength="9" aria-label="CEP"><button>Calcular</button></form><div class="res" aria-live="polite"></div></div>
 <p class="lab">Como prefere receber</p>
 <div class="opt" id="ship">
-<label><input type="radio" name="ship" value="retirada" checked><span>Retirar na loja Lufiore<small>São Luís, sem custo</small></span></label>
+<label><input type="radio" name="ship" value="retirada" checked><span>Retirada combinada em São Luís<small>Sem custo; combinamos local e horário pelo WhatsApp</small></span></label>
 <label><input type="radio" name="ship" value="entrega"><span>Entrega em São Luís<small>Taxa de R$ 15</small></span></label>
 <label><input type="radio" name="ship" value="correios"><span>Envio pelos Correios<small>Veja a estimativa acima; o valor exato aparece no pagamento</small></span></label>
 </div>
@@ -315,8 +315,8 @@ async function calcFrete(box,cep){
   try{localStorage.setItem("fiorellino-cep",fmtCep(d))}catch(e){}CEP=fmtCep(d);
   const wa=`<a href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Olá! Queria saber o frete para "+c.localidade+"/"+c.uf+" (CEP "+CEP+").")}" target="_blank" rel="noopener">Fale com a gente no WhatsApp</a>`;
   const lugar=`<b>${c.localidade}/${c.uf}</b>`;
-  if(c.uf==="MA"&&SLZ.includes(c.localidade)){res.innerHTML=`${lugar}<ul><li>Entrega em São Luís: <b>R$ 15</b></li><li>Retirada na loja Lufiore: <b>grátis</b></li></ul>`;return}
-  if(c.uf==="MA"&&GSLZ.includes(c.localidade)){res.innerHTML=`${lugar}<ul><li>Retirada na loja Lufiore: <b>grátis</b></li><li>Entrega na Grande Ilha: combinamos o valor com você</li></ul>${wa}`;return}
+  if(c.uf==="MA"&&SLZ.includes(c.localidade)){res.innerHTML=`${lugar}<ul><li>Entrega em São Luís: <b>R$ 15</b></li><li>Retirada combinada em São Luís: <b>grátis</b></li></ul>`;return}
+  if(c.uf==="MA"&&GSLZ.includes(c.localidade)){res.innerHTML=`${lugar}<ul><li>Retirada combinada em São Luís: <b>grátis</b></li><li>Entrega na Grande Ilha: combinamos o valor com você</li></ul>${wa}`;return}
   const e=EST[c.uf];
   if(!e){res.innerHTML=`${lugar}<br>Envio pelos Correios. O valor exato aparece no pagamento, depois de informar o CEP. Se preferir saber antes: ${wa}.`;return}
   res.innerHTML=`${lugar}<ul><li>PAC: cerca de <b>${r2(e.pac)}</b> · até ${e.pd} dias úteis</li><li>SEDEX: cerca de <b>${r2(e.sed)}</b> · até ${e.sd} dias úteis</li></ul><small>Estimativa para a capital do estado, para uma peça. O valor exato aparece no pagamento, depois de informar o endereço.</small>`;
@@ -337,7 +337,7 @@ const ship=()=>document.querySelector('input[name=ship]:checked').value;
 $("ship").addEventListener("change",()=>{const v=ship();$("addrF").hidden=v==="retirada";$("addrL").textContent=v==="correios"?"CEP e cidade":"Bairro";validate()});
 const IP=!!CONFIG.infinitepayHandle;
 const FEE=15;
-function fineIP(){const v=ship();$("fine").textContent=v==="entrega"?`Taxa de entrega de R$ 15 incluída. Na próxima etapa, escolha “Entrega combinada” e pague por Pix ou cartão em até 12x.`:v==="correios"?"Na próxima etapa, informe seu CEP para ver o frete e pague por Pix ou cartão em até 12x.":"Retirada sem custo na Lufiore. Na próxima etapa, escolha “Entrega combinada” e pague por Pix ou cartão em até 12x.";}
+function fineIP(){const v=ship();$("fine").textContent=v==="entrega"?`Taxa de entrega de R$ 15 incluída. Na próxima etapa, escolha “Entrega combinada” e pague por Pix ou cartão em até 12x.`:v==="correios"?"Na próxima etapa, informe seu CEP para ver o frete e pague por Pix ou cartão em até 12x.":"Retirada combinada em São Luís, sem custo. Na próxima etapa, escolha “Entrega combinada” e pague por Pix ou cartão em até 12x.";}
 if(IP){$("addrF").hidden=true;$("cName").closest(".fld").hidden=true;fineIP();$("ship").addEventListener("change",()=>{$("addrF").hidden=true;fineIP();$("bagTotal").textContent=brl(total()+(ship()==="entrega"?FEE:0))});}
 function validate(){$("checkout").disabled=!bag.length||(!IP&&(!$("cName").value.trim()||(ship()!=="retirada"&&!$("cAddr").value.trim())))}
 $("cName").addEventListener("input",validate);$("cAddr").addEventListener("input",validate);
@@ -347,7 +347,7 @@ scrim.addEventListener("click",()=>{["pd","bag"].forEach(id=>{if(!$(id).hidden)h
 document.addEventListener("keydown",e=>{if(e.key==="Escape")["pd","bag"].forEach(id=>{if(!$(id).hidden)hide($(id))})});
 
 function orderText(){
-  const shipT={retirada:"Retirada na loja Lufiore",entrega:"Entrega em São Luís · bairro "+$("cAddr").value.trim(),correios:"Correios · "+$("cAddr").value.trim()}[ship()];
+  const shipT={retirada:"Retirada combinada em São Luís",entrega:"Entrega em São Luís · bairro "+$("cAddr").value.trim(),correios:"Correios · "+$("cAddr").value.trim()}[ship()];
   return ["Olá! Gostaria de fazer este pedido na Fiorellino:","",...bag.map(i=>{const p=P.find(x=>x.id===i.id);return `• ${p.cat} ${p.name} · ${sizeLabel(i.s)}${i.q>1?" · "+i.q+" un.":""} · ${brl(p.price*i.q)}`}),"",`Total das peças: ${brl(total())}`,`Recebimento: ${shipT}`,`Nome: ${$("cName").value.trim()}`].join("\n");
 }
 $("checkout").addEventListener("click",async()=>{
